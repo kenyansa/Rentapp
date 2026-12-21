@@ -30,3 +30,12 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# env files (keep the template)
+.env
+.env.*
+!.env.example
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
