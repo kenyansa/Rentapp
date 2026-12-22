@@ -10,7 +10,7 @@ import { formatArea, formatPrice, locationLabel } from "@/lib/format";
 import type { PropertySummary } from "@/lib/types";
 
 export default function PropertyCard({ property, priority = false }: { property: PropertySummary; priority?: boolean }) {
-  const { externalID, title, price, rentFrequency, purpose, rooms, baths, area, isVerified, coverPhoto, agency, location } =
+  const { externalID, title, price, currency, rentFrequency, purpose, rooms, baths, area, isVerified, coverPhoto, agency, location } =
     property;
   const place = locationLabel(location);
   const areaText = formatArea(area);
@@ -25,7 +25,7 @@ export default function PropertyCard({ property, priority = false }: { property:
           fill
           priority={priority}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-          className="object-cover transition duration-700 group-hover:scale-105"
+          className="object-cover text-transparent transition duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink-900/70 to-transparent" />
         <div className="absolute top-3 left-3 flex gap-2">
@@ -46,7 +46,7 @@ export default function PropertyCard({ property, priority = false }: { property:
           )}
         </div>
         <p className="absolute bottom-3 left-4 font-display text-2xl font-semibold text-white drop-shadow">
-          {formatPrice(price, rentFrequency)}
+          {formatPrice(price, rentFrequency, currency)}
         </p>
         {agency?.logo?.url && (
           <Image

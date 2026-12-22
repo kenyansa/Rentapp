@@ -5,26 +5,26 @@ const COLUMNS = [
   {
     title: "Rent",
     links: [
-      { label: "Apartments", href: "/search?purpose=for-rent&categoryExternalID=4" },
-      { label: "Villas", href: "/search?purpose=for-rent&categoryExternalID=3" },
-      { label: "Townhouses", href: "/search?purpose=for-rent&categoryExternalID=16" },
+      { label: "Apartments", href: "/search?purpose=for-rent&type=apartments" },
+      { label: "Villas", href: "/search?purpose=for-rent&type=villas" },
+      { label: "Townhouses", href: "/search?purpose=for-rent&type=townhouses" },
       { label: "Monthly rentals", href: "/search?purpose=for-rent&rentFrequency=monthly" },
     ],
   },
   {
     title: "Buy",
     links: [
-      { label: "Apartments", href: "/search?purpose=for-sale&categoryExternalID=4" },
-      { label: "Villas", href: "/search?purpose=for-sale&categoryExternalID=3" },
-      { label: "Penthouses", href: "/search?purpose=for-sale&categoryExternalID=18" },
-      { label: "Plots", href: "/search?purpose=for-sale&categoryExternalID=14" },
+      { label: "Apartments", href: "/search?purpose=for-sale&type=apartments" },
+      { label: "Villas", href: "/search?purpose=for-sale&type=villas" },
+      { label: "Penthouses", href: "/search?purpose=for-sale&type=penthouse" },
+      { label: "Plots", href: "/search?purpose=for-sale&type=residential-plots" },
     ],
   },
   {
     title: "Explore",
     links: [
-      { label: "Newest listings", href: "/search?sort=date-desc" },
-      { label: "Verified only", href: "/search?sort=verified-score" },
+      { label: "Newest listings", href: "/search?sort=latest" },
+      { label: "Verified only", href: "/search?sort=verified" },
       { label: "Furnished homes", href: "/search?furnishingStatus=furnished" },
     ],
   },

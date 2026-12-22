@@ -14,7 +14,7 @@ export interface FilterDefinition {
 export type FilterKey =
   | "purpose"
   | "rentFrequency"
-  | "categoryExternalID"
+  | "type"
   | "minPrice"
   | "maxPrice"
   | "roomsMin"
@@ -39,18 +39,18 @@ export const FILTERS: FilterDefinition[] = [
     ],
   },
   {
-    key: "categoryExternalID",
+    key: "type",
     label: "Property type",
     options: [
-      { label: "Apartment", value: "4" },
-      { label: "Townhouse", value: "16" },
-      { label: "Villa", value: "3" },
-      { label: "Penthouse", value: "18" },
-      { label: "Hotel apartment", value: "21" },
-      { label: "Villa compound", value: "19" },
-      { label: "Residential plot", value: "14" },
-      { label: "Residential floor", value: "12" },
-      { label: "Residential building", value: "17" },
+      { label: "Apartment", value: "apartments" },
+      { label: "Townhouse", value: "townhouses" },
+      { label: "Villa", value: "villas" },
+      { label: "Penthouse", value: "penthouse" },
+      { label: "Hotel apartment", value: "hotel-apartments" },
+      { label: "Villa compound", value: "villa-compound" },
+      { label: "Residential plot", value: "residential-plots" },
+      { label: "Residential floor", value: "residential-floors" },
+      { label: "Residential building", value: "residential-building" },
     ],
   },
   {
@@ -98,11 +98,11 @@ export const FILTERS: FilterDefinition[] = [
     key: "sort",
     label: "Sort by",
     options: [
-      { label: "Highest price", value: "price-desc" },
-      { label: "Lowest price", value: "price-asc" },
-      { label: "Newest", value: "date-desc" },
-      { label: "Verified first", value: "verified-score" },
-      { label: "Popular", value: "city-level-score" },
+      { label: "Popular", value: "popular" },
+      { label: "Newest", value: "latest" },
+      { label: "Verified first", value: "verified" },
+      { label: "Lowest price", value: "lowest_price" },
+      { label: "Highest price", value: "highest_price" },
     ],
   },
 ];
@@ -112,7 +112,7 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 export interface SearchQuery {
   purpose: string;
   rentFrequency?: string;
-  categoryExternalID: string;
+  type?: string;
   minPrice?: string;
   maxPrice?: string;
   roomsMin?: string;
@@ -120,7 +120,7 @@ export interface SearchQuery {
   areaMax?: string;
   furnishingStatus?: string;
   sort: string;
-  locationExternalIDs: string;
+  locationIds: string;
   page: number;
 }
 
@@ -140,15 +140,15 @@ export function parseSearchParams(params: SearchParams): SearchQuery {
   return {
     purpose,
     rentFrequency: purpose === "for-rent" ? pick(params, "rentFrequency") : undefined,
-    categoryExternalID: pick(params, "categoryExternalID") ?? "4",
+    type: pick(params, "type"),
     minPrice: pick(params, "minPrice"),
     maxPrice: pick(params, "maxPrice"),
     roomsMin: pick(params, "roomsMin"),
     bathsMin: pick(params, "bathsMin"),
     areaMax: pick(params, "areaMax"),
     furnishingStatus: pick(params, "furnishingStatus"),
-    sort: pick(params, "sort") ?? "city-level-score",
-    locationExternalIDs: DEFAULT_LOCATION_ID,
+    sort: pick(params, "sort") ?? "popular",
+    locationIds: DEFAULT_LOCATION_ID,
     page: Number.isInteger(pageRaw) && pageRaw > 0 && pageRaw <= 50 ? pageRaw : 1,
   };
 }

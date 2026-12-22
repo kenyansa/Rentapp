@@ -1,8 +1,8 @@
 import { millify } from "millify";
 import { CURRENCY } from "./config";
 
-export function formatPrice(price: number, rentFrequency?: string | null): string {
-  const amount = `${CURRENCY} ${millify(price, { precision: 1 })}`;
+export function formatPrice(price: number, rentFrequency?: string | null, currency = CURRENCY): string {
+  const amount = `${currency} ${millify(price, { precision: 1 })}`;
   return rentFrequency ? `${amount} / ${rentFrequency}` : amount;
 }
 

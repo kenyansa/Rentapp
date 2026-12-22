@@ -7,14 +7,14 @@ import SectionHeading from "@/components/SectionHeading";
 import { getFeatured } from "@/lib/bayut";
 import { FILTERS } from "@/lib/filters";
 
-// Regenerate the home page at most once an hour.
-export const revalidate = 3600;
+// Regenerate the home page at most once a day (the API plan has a small monthly quota).
+export const revalidate = 86400;
 
 const CATEGORIES = [
-  { label: "Apartments", id: "4", icon: FiLayers, tint: "from-gold-100 to-white" },
-  { label: "Villas", id: "3", icon: FiSun, tint: "from-teal-600/10 to-white" },
-  { label: "Townhouses", id: "16", icon: FiHome, tint: "from-coral-500/10 to-white" },
-  { label: "Penthouses", id: "18", icon: FiTrendingUp, tint: "from-ink-100 to-white" },
+  { label: "Apartments", id: "apartments", icon: FiLayers, tint: "from-gold-100 to-white" },
+  { label: "Villas", id: "villas", icon: FiSun, tint: "from-teal-600/10 to-white" },
+  { label: "Townhouses", id: "townhouses", icon: FiHome, tint: "from-coral-500/10 to-white" },
+  { label: "Penthouses", id: "penthouse", icon: FiTrendingUp, tint: "from-ink-100 to-white" },
 ];
 
 const PERKS = [
@@ -37,7 +37,7 @@ const PERKS = [
 
 export default async function Home() {
   const [rent, sale] = await Promise.all([getFeatured("for-rent"), getFeatured("for-sale")]);
-  const typeFilter = FILTERS.find((f) => f.key === "categoryExternalID")!;
+  const typeFilter = FILTERS.find((f) => f.key === "type")!;
 
   return (
     <>
@@ -74,7 +74,7 @@ export default async function Home() {
                 <option value="for-sale">Buy</option>
               </select>
               <label className="sr-only" htmlFor="hero-type">Property type</label>
-              <select id="hero-type" name="categoryExternalID" className="field rounded-full border-0">
+              <select id="hero-type" name="type" className="field rounded-full border-0">
                 {typeFilter.options.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -93,10 +93,10 @@ export default async function Home() {
       <section className="container-page mt-8">
         <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
-            { label: "Homes for rent", value: rent.nbHits },
-            { label: "Homes for sale", value: sale.nbHits },
+            { label: "Homes for rent", value: rent.total },
+            { label: "Homes for sale", value: sale.total },
             { label: "Property types", value: typeFilter.options.length },
-            { label: "Updated", value: "Hourly" },
+            { label: "Updated", value: "Daily" },
           ].map((s) => (
             <div key={s.label} className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-ink-100">
               <dt className="text-sm text-ink-500">{s.label}</dt>
@@ -115,7 +115,7 @@ export default async function Home() {
           {CATEGORIES.map(({ label, id, icon: Icon, tint }) => (
             <li key={id}>
               <Link
-                href={`/search?categoryExternalID=${id}`}
+                href={`/search?type=${id}`}
                 className={`group flex h-full flex-col justify-between gap-10 rounded-3xl bg-gradient-to-br ${tint} p-6 ring-1 ring-ink-100 transition hover:-translate-y-1 hover:shadow-lift`}
               >
                 <span className="grid size-12 place-items-center rounded-2xl bg-white text-xl text-ink-900 shadow-card transition group-hover:bg-gold-500">

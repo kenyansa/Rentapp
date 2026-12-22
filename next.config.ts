@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
+      { protocol: "https", hostname: "images.bayut.com", pathname: "/thumbnails/**" },
       { protocol: "https", hostname: "bayut-production.s3.eu-central-1.amazonaws.com" },
       { protocol: "https", hostname: "**.bayut.com" },
     ],

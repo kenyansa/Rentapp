@@ -34,13 +34,13 @@ export default function Gallery({ photos, title }: { photos: Photo[]; title: str
     >
       <div className="group relative aspect-[16/10] overflow-hidden rounded-3xl bg-ink-100 shadow-card">
         <Image
-          key={current.id}
+          key={current.url}
           src={current.url}
           alt={current.title ?? `${title}, photo ${index + 1}`}
           fill
           priority={index === 0}
           sizes="(max-width: 1024px) 100vw, 66vw"
-          className="animate-fade-up object-cover [animation-duration:400ms]"
+          className="animate-fade-up object-cover text-transparent [animation-duration:400ms]"
         />
         {count > 1 && (
           <>
@@ -71,7 +71,7 @@ export default function Gallery({ photos, title }: { photos: Photo[]; title: str
       {count > 1 && (
         <ul ref={thumbs} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
           {photos.map((photo, i) => (
-            <li key={photo.id} className="shrink-0">
+            <li key={photo.url} className="shrink-0">
               <button
                 type="button"
                 onClick={() => setIndex(i)}

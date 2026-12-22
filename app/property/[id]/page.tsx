@@ -11,7 +11,7 @@ import Gallery from "@/components/Gallery";
 import { getProperty } from "@/lib/bayut";
 import { formatArea, formatPrice, humanize, locationLabel } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -38,17 +38,17 @@ export default async function PropertyPage({ params }: Props) {
   if (!property) notFound();
 
   const {
-    title, price, rentFrequency, purpose, rooms, baths, area, isVerified, description, type,
-    furnishingStatus, amenities = [], photos = [], agency, location, coverPhoto, phoneNumber, contactName,
+    title, price, currency, rentFrequency, purpose, rooms, baths, area, isVerified, description, type,
+    furnishingStatus, amenities, photos, agency, location, coverPhoto, phone, contactName, completionStatus,
   } = property;
   const place = locationLabel(location);
-  const amenityList = [...new Set(amenities.flatMap((g) => g.amenities.map((a) => a.text)))];
+  const amenityList = amenities;
   const gallery = photos.length ? photos : coverPhoto ? [coverPhoto] : [];
-  const phone = phoneNumber?.mobile ?? phoneNumber?.phone;
   const facts = [
     { label: "Type", value: humanize(type) },
     { label: "Purpose", value: humanize(purpose) },
     { label: "Furnishing", value: humanize(furnishingStatus) },
+    { label: "Status", value: humanize(completionStatus) },
     { label: "Area", value: formatArea(area) },
   ].filter((f) => f.value);
   const back = `/search?purpose=${purpose === "for-sale" ? "for-sale" : "for-rent"}`;
@@ -120,7 +120,7 @@ export default async function PropertyPage({ params }: Props) {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-ink-100">
             <p className="text-sm text-ink-500">{purpose === "for-sale" ? "Asking price" : "Rent"}</p>
-            <p className="mt-1 font-display text-3xl font-semibold">{formatPrice(price, rentFrequency)}</p>
+            <p className="mt-1 font-display text-3xl font-semibold">{formatPrice(price, rentFrequency, currency)}</p>
 
             <dl className="mt-6 divide-y divide-ink-100 text-sm">
               {facts.map((f) => (

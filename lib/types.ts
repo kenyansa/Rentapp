@@ -1,5 +1,6 @@
+/** Normalised shapes used by the UI. lib/bayut.ts maps the raw API responses into these. */
+
 export interface Photo {
-  id: number;
   url: string;
   title?: string | null;
 }
@@ -9,22 +10,11 @@ export interface Agency {
   logo?: { url?: string } | null;
 }
 
-export interface LocationLevel {
-  id?: number;
-  level?: number;
-  name: string;
-}
-
-export interface AmenityGroup {
-  text: string;
-  amenities: { text: string }[];
-}
-
 export interface PropertySummary {
-  id: number;
   externalID: string;
   title: string;
   price: number;
+  currency?: string;
   rentFrequency?: string | null;
   purpose?: string;
   rooms?: number | null;
@@ -33,22 +23,24 @@ export interface PropertySummary {
   isVerified?: boolean;
   coverPhoto?: Photo | null;
   agency?: Agency | null;
-  location?: LocationLevel[];
+  location?: { name: string }[];
 }
 
 export interface PropertyDetail extends PropertySummary {
   description?: string;
   type?: string;
   furnishingStatus?: string | null;
-  amenities?: AmenityGroup[];
-  photos?: Photo[];
-  phoneNumber?: { mobile?: string; phone?: string; whatsapp?: string } | null;
+  completionStatus?: string | null;
+  amenities: string[];
+  photos: Photo[];
+  phone?: string;
   contactName?: string;
+  permitNumber?: string;
 }
 
 export interface ListResponse {
   hits: PropertySummary[];
-  nbHits: number;
-  nbPages: number;
+  total: number;
+  totalPages: number;
   page: number;
 }

@@ -4,14 +4,14 @@ import EmptyState from "@/components/EmptyState";
 import Pagination from "@/components/Pagination";
 import PropertyGrid, { PropertyGridSkeleton } from "@/components/PropertyGrid";
 import SearchFilters from "@/components/SearchFilters";
-import { searchProperties } from "@/lib/bayut";
+import { describeApiError, logApiError, searchProperties } from "@/lib/bayut";
 import { FILTERS, parseSearchParams, type SearchParams } from "@/lib/filters";
 
 type Props = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = parseSearchParams(await searchParams);
-  const type = FILTERS.find((f) => f.key === "categoryExternalID")!.options.find((o) => o.value === q.categoryExternalID);
+  const type = FILTERS.find((f) => f.key === "type")!.options.find((o) => o.value === q.type);
   const verb = q.purpose === "for-sale" ? "for sale" : "for rent";
   return {
     title: `${type?.label ?? "Properties"}s ${verb}`,
@@ -53,11 +53,12 @@ async function Results({ params }: { params: SearchParams }) {
   try {
     data = await searchProperties(q);
   } catch (err) {
-    console.error("[search] failed:", err);
+    logApiError("search", err);
+    const hint = process.env.NODE_ENV === "development" ? describeApiError(err) : null;
     return (
       <EmptyState
         title="We couldn't load listings"
-        message="The listings service is not responding right now. Please try again in a minute."
+        message={hint ?? "The listings service is not responding right now. Please try again in a minute."}
         action={null}
       />
     );
@@ -70,11 +71,11 @@ async function Results({ params }: { params: SearchParams }) {
   return (
     <div>
       <p className="mb-5 text-sm text-ink-500">
-        <span className="font-semibold text-ink-900">{data.nbHits.toLocaleString("en-US")}</span> results · page {q.page} of{" "}
-        {Math.max(data.nbPages, 1)}
+        <span className="font-semibold text-ink-900">{data.total.toLocaleString("en-US")}</span> results · page {q.page} of{" "}
+        {Math.max(data.totalPages, 1)}
       </p>
       <PropertyGrid properties={data.hits} columns={3} priorityCount={3} />
-      <Pagination params={params} page={q.page} totalPages={Math.min(data.nbPages, 50)} />
+      <Pagination params={params} page={q.page} totalPages={Math.min(data.totalPages, 50)} />
     </div>
   );
 }
