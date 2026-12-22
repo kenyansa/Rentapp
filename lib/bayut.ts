@@ -1,6 +1,6 @@
 import "server-only";
 import { DEFAULT_LOCATION_ID } from "./config";
-import type { SearchQuery } from "./filters";
+import { toApiPrice, type SearchQuery } from "./filters";
 import type { ListResponse, Photo, PropertyDetail, PropertySummary } from "./types";
 
 /**
@@ -245,8 +245,8 @@ export async function searchProperties(q: SearchQuery): Promise<ListResponse> {
       location_ids: q.locationIds,
       property_type: q.type,
       rent_frequency: q.rentFrequency,
-      price_min: q.minPrice,
-      price_max: q.maxPrice,
+      price_min: toApiPrice(q.minPrice),
+      price_max: toApiPrice(q.maxPrice),
       rooms: atLeast(q.roomsMin),
       baths: atLeast(q.bathsMin),
       area_max: q.areaMax,

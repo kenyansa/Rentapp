@@ -1,4 +1,4 @@
-import { DEFAULT_LOCATION_ID } from "./config";
+import { AED_PER_USD, DEFAULT_LOCATION_ID, DISPLAY_CURRENCY } from "./config";
 
 export interface FilterOption {
   label: string;
@@ -26,8 +26,20 @@ export type FilterKey =
 const range = (from: number, to: number): FilterOption[] =>
   Array.from({ length: to - from + 1 }, (_, i) => ({ label: `${i + from}+`, value: String(i + from) }));
 
+/** Price filter values are in the display currency; toApiPrice converts them for the API (AED). */
 const prices = (values: number[]): FilterOption[] =>
-  values.map((v) => ({ label: v.toLocaleString("en-US"), value: String(v) }));
+  values.map((v) => ({
+    label: `${DISPLAY_CURRENCY === "USD" ? "$" : "AED "}${v.toLocaleString("en-US")}`,
+    value: String(v),
+  }));
+
+export const toApiPrice = (value?: string) =>
+  value === undefined ? undefined : String(Math.round(Number(value) * (DISPLAY_CURRENCY === "USD" ? AED_PER_USD : 1)));
+
+const USD_MIN = [2_500, 5_000, 10_000, 15_000, 25_000, 50_000, 100_000, 250_000, 500_000];
+const USD_MAX = [10_000, 15_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000];
+const AED_MIN = [10_000, 20_000, 30_000, 50_000, 85_000, 100_000, 250_000, 500_000, 1_000_000];
+const AED_MAX = [50_000, 85_000, 110_000, 200_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000];
 
 export const FILTERS: FilterDefinition[] = [
   {
@@ -66,15 +78,12 @@ export const FILTERS: FilterDefinition[] = [
   {
     key: "minPrice",
     label: "Min price",
-    options: prices([10_000, 20_000, 30_000, 40_000, 50_000, 60_000, 85_000, 100_000, 250_000, 500_000]),
+    options: prices(DISPLAY_CURRENCY === "USD" ? USD_MIN : AED_MIN),
   },
   {
     key: "maxPrice",
     label: "Max price",
-    options: prices([
-      50_000, 85_000, 110_000, 160_000, 200_000, 300_000, 500_000, 750_000, 1_000_000, 2_500_000, 5_000_000,
-      10_000_000,
-    ]),
+    options: prices(DISPLAY_CURRENCY === "USD" ? USD_MAX : AED_MAX),
   },
   { key: "roomsMin", label: "Bedrooms", options: range(1, 7) },
   { key: "bathsMin", label: "Bathrooms", options: range(1, 6) },

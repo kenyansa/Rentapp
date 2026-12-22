@@ -1,8 +1,26 @@
 import { millify } from "millify";
-import { CURRENCY } from "./config";
+import { AED_PER_USD, DISPLAY_CURRENCY } from "./config";
 
-export function formatPrice(price: number, rentFrequency?: string | null, currency = CURRENCY): string {
-  const amount = `${currency} ${millify(price, { precision: 1 })}`;
+/** Convert a listing price (in `currency`, AED when unstated) to the display currency. */
+export function toDisplayCurrency(price: number, currency = "AED"): number {
+  if (currency === DISPLAY_CURRENCY) return price;
+  if (currency === "AED" && DISPLAY_CURRENCY === "USD") return price / AED_PER_USD;
+  if (currency === "USD" && DISPLAY_CURRENCY === "AED") return price * AED_PER_USD;
+  return price;
+}
+
+/** Format an amount already in the display currency, e.g. "$59.9K" or "AED 220K". */
+export function formatMoney(amount: number): string {
+  const short = millify(amount, { precision: 1 });
+  return DISPLAY_CURRENCY === "USD" ? `$${short}` : `AED ${short}`;
+}
+
+export function formatPrice(price: number, rentFrequency?: string | null, currency?: string): string {
+  // Listings in a currency we cannot convert are shown as-is with their own code.
+  const convertible = !currency || currency === "AED" || currency === "USD";
+  const amount = convertible
+    ? formatMoney(toDisplayCurrency(price, currency))
+    : `${currency} ${millify(price, { precision: 1 })}`;
   return rentFrequency ? `${amount} / ${rentFrequency}` : amount;
 }
 
