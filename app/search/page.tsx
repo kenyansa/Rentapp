@@ -5,6 +5,8 @@ import Pagination from "@/components/Pagination";
 import PropertyGrid, { PropertyGridSkeleton } from "@/components/PropertyGrid";
 import SearchFilters from "@/components/SearchFilters";
 import { describeApiError, logApiError, searchProperties } from "@/lib/bayut";
+import type { Currency } from "@/lib/config";
+import { getCurrency } from "@/lib/currency";
 import { FILTERS, parseSearchParams, type SearchParams } from "@/lib/filters";
 
 type Props = { searchParams: Promise<SearchParams> };
@@ -20,7 +22,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function SearchPage({ searchParams }: Props) {
-  const params = await searchParams;
+  const [params, currency] = await Promise.all([searchParams, getCurrency()]);
   const q = parseSearchParams(params);
   const heading = q.purpose === "for-sale" ? "Homes for sale" : "Homes for rent";
 
@@ -34,20 +36,20 @@ export default async function SearchPage({ searchParams }: Props) {
       <div className="grid items-start gap-8 lg:grid-cols-[18rem_1fr]">
         <aside className="lg:sticky lg:top-24">
           <Suspense>
-            <SearchFilters />
+            <SearchFilters currency={currency} />
           </Suspense>
         </aside>
 
         {/* Re-key on the query so the skeleton shows while a new search streams in. */}
         <Suspense key={JSON.stringify(q)} fallback={<PropertyGridSkeleton count={9} columns={3} />}>
-          <Results params={params} />
+          <Results params={params} currency={currency} />
         </Suspense>
       </div>
     </div>
   );
 }
 
-async function Results({ params }: { params: SearchParams }) {
+async function Results({ params, currency }: { params: SearchParams; currency: Currency }) {
   const q = parseSearchParams(params);
   let data;
   try {
@@ -74,7 +76,7 @@ async function Results({ params }: { params: SearchParams }) {
         <span className="font-semibold text-ink-900">{data.total.toLocaleString("en-US")}</span> results · page {q.page} of{" "}
         {Math.max(data.totalPages, 1)}
       </p>
-      <PropertyGrid properties={data.hits} columns={3} priorityCount={3} />
+      <PropertyGrid properties={data.hits} currency={currency} columns={3} priorityCount={3} />
       <Pagination params={params} page={q.page} totalPages={Math.min(data.totalPages, 50)} />
     </div>
   );

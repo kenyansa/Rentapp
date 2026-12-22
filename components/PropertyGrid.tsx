@@ -1,12 +1,15 @@
 import PropertyCard from "./PropertyCard";
+import type { Currency } from "@/lib/config";
 import type { PropertySummary } from "@/lib/types";
 
 export default function PropertyGrid({
   properties,
+  currency,
   columns = 4,
   priorityCount = 0,
 }: {
   properties: PropertySummary[];
+  currency: Currency;
   columns?: 3 | 4;
   priorityCount?: number;
 }) {
@@ -20,7 +23,7 @@ export default function PropertyGrid({
     >
       {properties.map((property, i) => (
         <li key={property.externalID} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
-          <PropertyCard property={property} priority={i < priorityCount} />
+          <PropertyCard property={property} currency={currency} priority={i < priorityCount} />
         </li>
       ))}
     </ul>

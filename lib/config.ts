@@ -4,12 +4,17 @@ export const SITE_DESCRIPTION =
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 /**
- * Prices arrive in UAE dirhams and are shown in US dollars. The dirham is pegged to the dollar
- * at a fixed 3.6725 AED per USD, so no live exchange-rate service is needed.
- * Set DISPLAY_CURRENCY to "AED" to show the original prices instead.
+ * Prices arrive in UAE dirhams. Visitors choose USD or AED with the navbar toggle (stored in a
+ * cookie). The dirham is pegged to the dollar at a fixed 3.6725 AED per USD, so no live
+ * exchange-rate service is needed.
  */
-export const DISPLAY_CURRENCY: "USD" | "AED" = "USD";
+export const CURRENCIES = ["USD", "AED"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+export const DEFAULT_CURRENCY: Currency = "USD";
+export const CURRENCY_COOKIE = "currency";
 export const AED_PER_USD = 3.6725;
+
+export const isCurrency = (v: unknown): v is Currency => CURRENCIES.includes(v as Currency);
 
 /** Default location: Dubai. Look up other IDs with the API's /autocomplete endpoint. */
 export const DEFAULT_LOCATION_ID = "5002";

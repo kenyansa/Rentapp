@@ -5,10 +5,11 @@ import hero from "@/assets/images/beautiful.jpg";
 import PropertyGrid from "@/components/PropertyGrid";
 import SectionHeading from "@/components/SectionHeading";
 import { getFeatured } from "@/lib/bayut";
+import { getCurrency } from "@/lib/currency";
 import { FILTERS } from "@/lib/filters";
 
-// Regenerate the home page at most once a day (the API plan has a small monthly quota).
-export const revalidate = 86400;
+// Rendered per request (it reads the currency cookie); the API data itself is cached for a day
+// in lib/bayut.ts, so this costs no extra API quota.
 
 const CATEGORIES = [
   { label: "Apartments", id: "apartments", icon: FiLayers, tint: "from-gold-100 to-white" },
@@ -36,7 +37,7 @@ const PERKS = [
 ];
 
 export default async function Home() {
-  const [rent, sale] = await Promise.all([getFeatured("for-rent"), getFeatured("for-sale")]);
+  const [rent, sale, currency] = await Promise.all([getFeatured("for-rent"), getFeatured("for-sale"), getCurrency()]);
   const typeFilter = FILTERS.find((f) => f.key === "type")!;
 
   return (
@@ -141,7 +142,7 @@ export default async function Home() {
           linkLabel="All rentals"
         />
         {rent.hits.length > 0 ? (
-          <PropertyGrid properties={rent.hits} />
+          <PropertyGrid properties={rent.hits} currency={currency} />
         ) : (
           <Unavailable />
         )}
@@ -185,7 +186,7 @@ export default async function Home() {
           href="/search?purpose=for-sale"
           linkLabel="All homes for sale"
         />
-        {sale.hits.length > 0 ? <PropertyGrid properties={sale.hits} /> : <Unavailable />}
+        {sale.hits.length > 0 ? <PropertyGrid properties={sale.hits} currency={currency} /> : <Unavailable />}
       </section>
 
       {/* Why us */}

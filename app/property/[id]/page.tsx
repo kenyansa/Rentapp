@@ -9,9 +9,8 @@ import { GoVerified } from "react-icons/go";
 import { FiArrowLeft, FiCheck, FiMapPin, FiPhone } from "react-icons/fi";
 import Gallery from "@/components/Gallery";
 import { getProperty } from "@/lib/bayut";
+import { getCurrency } from "@/lib/currency";
 import { formatArea, formatPrice, humanize, locationLabel } from "@/lib/format";
-
-export const revalidate = 86400;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PropertyPage({ params }: Props) {
-  const property = await load((await params).id);
+  const [property, display] = await Promise.all([load((await params).id), getCurrency()]);
   if (!property) notFound();
 
   const {
@@ -120,7 +119,7 @@ export default async function PropertyPage({ params }: Props) {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-ink-100">
             <p className="text-sm text-ink-500">{purpose === "for-sale" ? "Asking price" : "Rent"}</p>
-            <p className="mt-1 font-display text-3xl font-semibold">{formatPrice(price, rentFrequency, currency)}</p>
+            <p className="mt-1 font-display text-3xl font-semibold">{formatPrice(price, display, rentFrequency, currency)}</p>
 
             <dl className="mt-6 divide-y divide-ink-100 text-sm">
               {facts.map((f) => (

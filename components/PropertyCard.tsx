@@ -7,9 +7,18 @@ import { FiMapPin } from "react-icons/fi";
 import clsx from "clsx";
 import fallback from "@/assets/images/beautiful.jpg";
 import { formatArea, formatPrice, locationLabel } from "@/lib/format";
+import type { Currency } from "@/lib/config";
 import type { PropertySummary } from "@/lib/types";
 
-export default function PropertyCard({ property, priority = false }: { property: PropertySummary; priority?: boolean }) {
+export default function PropertyCard({
+  property,
+  currency: display,
+  priority = false,
+}: {
+  property: PropertySummary;
+  currency: Currency;
+  priority?: boolean;
+}) {
   const { externalID, title, price, currency, rentFrequency, purpose, rooms, baths, area, isVerified, coverPhoto, agency, location } =
     property;
   const place = locationLabel(location);
@@ -46,7 +55,7 @@ export default function PropertyCard({ property, priority = false }: { property:
           )}
         </div>
         <p className="absolute bottom-3 left-4 font-display text-2xl font-semibold text-white drop-shadow">
-          {formatPrice(price, rentFrequency, currency)}
+          {formatPrice(price, display, rentFrequency, currency)}
         </p>
         {agency?.logo?.url && (
           <Image

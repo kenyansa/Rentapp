@@ -1,4 +1,4 @@
-import { AED_PER_USD, DEFAULT_LOCATION_ID, DISPLAY_CURRENCY } from "./config";
+import { AED_PER_USD, DEFAULT_LOCATION_ID, type Currency } from "./config";
 
 export interface FilterOption {
   label: string;
@@ -26,20 +26,38 @@ export type FilterKey =
 const range = (from: number, to: number): FilterOption[] =>
   Array.from({ length: to - from + 1 }, (_, i) => ({ label: `${i + from}+`, value: String(i + from) }));
 
-/** Price filter values are in the display currency; toApiPrice converts them for the API (AED). */
-const prices = (values: number[]): FilterOption[] =>
-  values.map((v) => ({
-    label: `${DISPLAY_CURRENCY === "USD" ? "$" : "AED "}${v.toLocaleString("en-US")}`,
-    value: String(v),
-  }));
+/*
+ * Price filters: the URL always holds AED (the API's unit), so a shared link means the same thing
+ * in either currency. Each currency gets its own round-number steps; USD steps are stored as their
+ * AED equivalent.
+ */
+const PRICE_STEPS: Record<Currency, Record<"minPrice" | "maxPrice", number[]>> = {
+  USD: {
+    minPrice: [2_500, 5_000, 10_000, 15_000, 25_000, 50_000, 100_000, 250_000, 500_000],
+    maxPrice: [10_000, 15_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000],
+  },
+  AED: {
+    minPrice: [10_000, 20_000, 30_000, 50_000, 85_000, 100_000, 250_000, 500_000, 1_000_000],
+    maxPrice: [50_000, 85_000, 110_000, 200_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000],
+  },
+};
 
-export const toApiPrice = (value?: string) =>
-  value === undefined ? undefined : String(Math.round(Number(value) * (DISPLAY_CURRENCY === "USD" ? AED_PER_USD : 1)));
+const toAed = (amount: number, currency: Currency) => Math.round(currency === "USD" ? amount * AED_PER_USD : amount);
 
-const USD_MIN = [2_500, 5_000, 10_000, 15_000, 25_000, 50_000, 100_000, 250_000, 500_000];
-const USD_MAX = [10_000, 15_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000];
-const AED_MIN = [10_000, 20_000, 30_000, 50_000, 85_000, 100_000, 250_000, 500_000, 1_000_000];
-const AED_MAX = [50_000, 85_000, 110_000, 200_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000];
+export function priceLabel(aed: number, currency: Currency): string {
+  const amount = currency === "USD" ? Math.round(aed / AED_PER_USD) : aed;
+  return `${currency === "USD" ? "$" : "AED "}${amount.toLocaleString("en-US")}`;
+}
+
+/** Options for a price filter in the visitor's currency (values in AED). */
+export function priceOptions(key: "minPrice" | "maxPrice", currency: Currency): FilterOption[] {
+  return PRICE_STEPS[currency][key].map((v) => {
+    const aed = toAed(v, currency);
+    return { label: priceLabel(aed, currency), value: String(aed) };
+  });
+}
+
+export const isPriceKey = (key: FilterKey): key is "minPrice" | "maxPrice" => key === "minPrice" || key === "maxPrice";
 
 export const FILTERS: FilterDefinition[] = [
   {
@@ -78,12 +96,12 @@ export const FILTERS: FilterDefinition[] = [
   {
     key: "minPrice",
     label: "Min price",
-    options: prices(DISPLAY_CURRENCY === "USD" ? USD_MIN : AED_MIN),
+    options: [], // see priceOptions()
   },
   {
     key: "maxPrice",
     label: "Max price",
-    options: prices(DISPLAY_CURRENCY === "USD" ? USD_MAX : AED_MAX),
+    options: [], // see priceOptions()
   },
   { key: "roomsMin", label: "Bedrooms", options: range(1, 7) },
   { key: "bathsMin", label: "Bathrooms", options: range(1, 6) },
@@ -138,8 +156,11 @@ const allowed = new Map(FILTERS.map((f) => [f.key, new Set(f.options.map((o) => 
 function pick(params: SearchParams, key: FilterKey): string | undefined {
   const raw = params[key];
   const value = Array.isArray(raw) ? raw[0] : raw;
-  // Only accept values we offer in the UI, so nothing arbitrary is forwarded upstream.
-  return value && allowed.get(key)?.has(value) ? value : undefined;
+  if (!value) return undefined;
+  // Prices: any whole number of dirhams in a sane range (values differ per display currency).
+  if (isPriceKey(key)) return /^\d{1,10}$/.test(value) && Number(value) > 0 ? value : undefined;
+  // Everything else: only values we offer in the UI, so nothing arbitrary is forwarded upstream.
+  return allowed.get(key)?.has(value) ? value : undefined;
 }
 
 /** Turn untrusted URL search params into a validated query for the listings API. */

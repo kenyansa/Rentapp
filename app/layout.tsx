@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { getCurrency } from "@/lib/currency";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/config";
 import "./globals.css";
 
@@ -20,7 +21,8 @@ export const viewport: Viewport = {
   themeColor: "#0e1726",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const currency = await getCurrency();
   return (
     <html lang="en" className={`${jakarta.variable} ${fraunces.variable}`}>
       <body className="flex min-h-dvh flex-col">
@@ -30,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <Navbar />
+        <Navbar currency={currency} />
         <main id="main" className="flex-1">
           {children}
         </main>

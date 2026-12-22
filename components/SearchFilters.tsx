@@ -4,9 +4,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import clsx from "clsx";
 import { FiRotateCcw, FiSliders } from "react-icons/fi";
-import { FILTERS, type FilterKey } from "@/lib/filters";
+import type { Currency } from "@/lib/config";
+import { FILTERS, isPriceKey, priceLabel, priceOptions, type FilterKey, type FilterOption } from "@/lib/filters";
 
-export default function SearchFilters() {
+export default function SearchFilters({ currency }: { currency: Currency }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -24,6 +25,18 @@ export default function SearchFilters() {
 
   const reset = () => startTransition(() => router.push(pathname, { scroll: false }));
   const activeCount = FILTERS.filter((f) => searchParams.get(f.key)).length;
+
+  const optionsFor = (key: FilterKey, fallback: FilterOption[]): FilterOption[] => {
+    if (!isPriceKey(key)) return fallback;
+    const options = priceOptions(key, currency);
+    // A price chosen in the other currency (or from a shared link) is not one of this currency's
+    // steps: keep it selectable, labelled in the current currency.
+    const current = searchParams.get(key);
+    if (current && !options.some((o) => o.value === current)) {
+      options.unshift({ label: `≈ ${priceLabel(Number(current), currency)}`, value: current });
+    }
+    return options;
+  };
 
   return (
     <section
@@ -79,7 +92,7 @@ export default function SearchFilters() {
                 onChange={(e) => update(filter.key, e.target.value)}
               >
                 <option value="">Any</option>
-                {filter.options.map((o) => (
+                {optionsFor(filter.key, filter.options).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>

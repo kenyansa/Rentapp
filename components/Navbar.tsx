@@ -7,7 +7,8 @@ import { Suspense, useEffect, useState } from "react";
 import clsx from "clsx";
 import { FiMenu, FiSearch, FiX } from "react-icons/fi";
 import logo from "@/assets/images/mplogo.png";
-import { SITE_NAME } from "@/lib/config";
+import { SITE_NAME, type Currency } from "@/lib/config";
+import CurrencyToggle from "./CurrencyToggle";
 
 const LINKS = [
   { href: "/", label: "Home", purpose: null },
@@ -61,7 +62,7 @@ function Links(props: { variant: Variant; onNavigate?: () => void; tabIndex?: nu
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ currency }: { currency: Currency }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -90,6 +91,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <CurrencyToggle currency={currency} className="hidden sm:inline-grid" />
           <Link href="/search" className="btn-primary hidden sm:inline-flex">
             <FiSearch aria-hidden /> Find a home
           </Link>
@@ -113,6 +115,10 @@ export default function Navbar() {
       >
         <ul className="container-page space-y-1 py-3">
           <Links variant="mobile" onNavigate={() => setOpen(false)} />
+          <li className="flex items-center justify-between px-4 pt-2 sm:hidden">
+            <span className="text-sm font-semibold text-ink-500">Currency</span>
+            <CurrencyToggle currency={currency} />
+          </li>
           <li className="pt-2 sm:hidden">
             <Link href="/search" onClick={() => setOpen(false)} className="btn-primary w-full">
               <FiSearch aria-hidden /> Find a home

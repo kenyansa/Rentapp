@@ -1,26 +1,32 @@
 import { millify } from "millify";
-import { AED_PER_USD, DISPLAY_CURRENCY } from "./config";
+import { AED_PER_USD, type Currency } from "./config";
 
-/** Convert a listing price (in `currency`, AED when unstated) to the display currency. */
-export function toDisplayCurrency(price: number, currency = "AED"): number {
-  if (currency === DISPLAY_CURRENCY) return price;
-  if (currency === "AED" && DISPLAY_CURRENCY === "USD") return price / AED_PER_USD;
-  if (currency === "USD" && DISPLAY_CURRENCY === "AED") return price * AED_PER_USD;
-  return price;
+/** Convert an amount from one currency to another (only AED and USD are known). */
+export function convert(amount: number, from: string, to: Currency): number {
+  if (from === to) return amount;
+  if (from === "AED" && to === "USD") return amount / AED_PER_USD;
+  if (from === "USD" && to === "AED") return amount * AED_PER_USD;
+  return amount;
 }
 
-/** Format an amount already in the display currency, e.g. "$59.9K" or "AED 220K". */
-export function formatMoney(amount: number): string {
+/** Format an amount already in `display` currency, e.g. "$59.9K" or "AED 220K". */
+export function formatMoney(amount: number, display: Currency): string {
   const short = millify(amount, { precision: 1 });
-  return DISPLAY_CURRENCY === "USD" ? `$${short}` : `AED ${short}`;
+  return display === "USD" ? `$${short}` : `AED ${short}`;
 }
 
-export function formatPrice(price: number, rentFrequency?: string | null, currency?: string): string {
+/** Format a listing price (in `listingCurrency`, AED when unstated) in the visitor's currency. */
+export function formatPrice(
+  price: number,
+  display: Currency,
+  rentFrequency?: string | null,
+  listingCurrency = "AED",
+): string {
   // Listings in a currency we cannot convert are shown as-is with their own code.
-  const convertible = !currency || currency === "AED" || currency === "USD";
+  const convertible = listingCurrency === "AED" || listingCurrency === "USD";
   const amount = convertible
-    ? formatMoney(toDisplayCurrency(price, currency))
-    : `${currency} ${millify(price, { precision: 1 })}`;
+    ? formatMoney(convert(price, listingCurrency, display), display)
+    : `${listingCurrency} ${millify(price, { precision: 1 })}`;
   return rentFrequency ? `${amount} / ${rentFrequency}` : amount;
 }
 
