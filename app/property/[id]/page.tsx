@@ -14,6 +14,9 @@ import { formatArea, formatPrice, humanize, locationLabel } from "@/lib/format";
 
 type Props = { params: Promise<{ id: string }> };
 
+// Allow time for API retries (rate limits) on a cold cache.
+export const maxDuration = 30;
+
 // Dedupe the request between generateMetadata and the page.
 const load = cache(getProperty);
 

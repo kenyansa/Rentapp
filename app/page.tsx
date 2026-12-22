@@ -11,6 +11,9 @@ import { FILTERS } from "@/lib/filters";
 // Rendered per request (it reads the currency cookie); the API data itself is cached for a day
 // in lib/bayut.ts, so this costs no extra API quota.
 
+// Two API calls with retries can take a while on a cold cache; stay inside the function limit.
+export const maxDuration = 45;
+
 const CATEGORIES = [
   { label: "Apartments", id: "apartments", icon: FiLayers, tint: "from-gold-100 to-white" },
   { label: "Villas", id: "villas", icon: FiSun, tint: "from-teal-600/10 to-white" },
@@ -37,7 +40,10 @@ const PERKS = [
 ];
 
 export default async function Home() {
-  const [rent, sale, currency] = await Promise.all([getFeatured("for-rent"), getFeatured("for-sale"), getCurrency()]);
+  // One after the other, not in parallel: the API's free plan rejects concurrent requests (429).
+  const rent = await getFeatured("for-rent");
+  const sale = await getFeatured("for-sale");
+  const currency = await getCurrency();
   const typeFilter = FILTERS.find((f) => f.key === "type")!;
 
   return (

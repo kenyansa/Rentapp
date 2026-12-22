@@ -11,6 +11,9 @@ import { FILTERS, parseSearchParams, type SearchParams } from "@/lib/filters";
 
 type Props = { searchParams: Promise<SearchParams> };
 
+// Allow time for API retries (rate limits) on a cold cache.
+export const maxDuration = 30;
+
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = parseSearchParams(await searchParams);
   const type = FILTERS.find((f) => f.key === "type")!.options.find((o) => o.value === q.type);

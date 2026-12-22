@@ -22,7 +22,13 @@ const SQM_TO_SQFT = 10.7639;
 const IMAGE_BASE = "https://images.bayut.com/thumbnails";
 // RAPIDAPI_BASE_URL is only for pointing at a local mock in development/testing.
 const BASE_URL = process.env.RAPIDAPI_BASE_URL ?? `https://${HOST}`;
-const TIMEOUT_MS = 10_000;
+/**
+ * Time limits. A request (with retries) must finish well inside the serverless function's limit
+ * (see `maxDuration` on the pages), otherwise the whole page is killed mid-render.
+ */
+const ATTEMPT_TIMEOUT_MS = 6_000;
+const REQUEST_BUDGET_MS = 15_000;
+const MAX_ATTEMPTS = 3;
 
 export class ApiError extends Error {
   constructor(
@@ -70,14 +76,33 @@ function isNetworkError(err: unknown) {
   return err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError" || err.message === "fetch failed");
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * fetch with retries for the two transient failures we see in practice:
+ * - network errors (DNS, reset, timeout), which never reached the API;
+ * - 429 "Too many requests": the free plan allows about one request per second.
+ * Retries stop when the time budget would be exceeded.
+ */
 async function fetchWithRetry(url: URL, init: RequestInit & { next?: { revalidate: number } }) {
-  try {
-    return await fetch(url, init);
-  } catch (err) {
-    // One retry for connection failures only. These never reached the API, so they cost no quota.
-    if (!isNetworkError(err)) throw err;
-    await new Promise((r) => setTimeout(r, 500));
-    return fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const deadline = Date.now() + REQUEST_BUDGET_MS;
+  for (let attempt = 1; ; attempt++) {
+    const remaining = deadline - Date.now();
+    const timeout = Math.min(ATTEMPT_TIMEOUT_MS, remaining);
+    let res: Response;
+    try {
+      res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) });
+    } catch (err) {
+      if (!isNetworkError(err) || attempt >= MAX_ATTEMPTS || deadline - Date.now() < 1_500) throw err;
+      await sleep(500);
+      continue;
+    }
+    if (res.status !== 429 || attempt >= MAX_ATTEMPTS) return res;
+    const retryAfter = Number(res.headers.get("retry-after"));
+    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1_200 * attempt;
+    if (Date.now() + wait + 1_500 > deadline) return res;
+    await res.body?.cancel();
+    await sleep(wait);
   }
 }
 
@@ -93,7 +118,6 @@ async function request<T>(path: string, params: Params, revalidate: number): Pro
   const res = await fetchWithRetry(url, {
     headers: { "x-rapidapi-key": key, "x-rapidapi-host": HOST },
     next: { revalidate },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
   if (!res.ok) {
